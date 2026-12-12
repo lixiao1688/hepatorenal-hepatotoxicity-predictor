@@ -5,13 +5,14 @@ Streamlit web 应用 — 用于肾脏疾病患者新发肝毒性风险预测
 import streamlit as st
 import joblib
 import numpy as np
+import pandas as pd
 import os
 
-st.set_page_config(page_title="肝毒性风险预测", page_icon="🫁", layout="wide")
+st.set_page_config(page_title="肝毒性风险预测", page_icon="🩺", layout="wide")
 
 @st.cache_resource
 def load_models():
-    DEP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deployment")
+    DEP = os.path.dirname(os.path.abspath(__file__))
     cat = joblib.load(os.path.join(DEP, "model_catboost.pkl"))
     xgb = joblib.load(os.path.join(DEP, "model_xgboost.pkl"))
     lgb = joblib.load(os.path.join(DEP, "model_lightgbm.pkl"))
@@ -67,7 +68,7 @@ x['diabetes'] = int(diabetes); x['hypertension'] = int(hypertension)
 x['hf_hist'] = int(hf); x['liver'] = int(liver)
 x['amiodarone'] = int(amiodarone); x['statin'] = int(statin); x['nsaid'] = int(nsaid)
 
-X = np.array([[x[f] for f in FEATURES]])
+X = pd.DataFrame([[x[f] for f in FEATURES]], columns=FEATURES)
 
 p = (W['catboost']*cat.predict_proba(X)[0,1] + W['xgboost']*xgb.predict_proba(X)[0,1]
      + W['lightgbm']*lgb.predict_proba(X)[0,1] + W['histgb']*hgb.predict_proba(X)[0,1])
