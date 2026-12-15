@@ -2,8 +2,8 @@
 
 Predicts all-cause mortality among patients with hepatotoxicity and kidney disease.
 
-**Model**: weighted ensemble (CatBoost + XGBoost + LightGBM + HistGradientBoosting)
-**External validation AUC**: 0.82 | **Negative predictive value**: 97.7%
+**Model**: random forest (Platt-calibrated)
+**External validation AUC**: 0.860 | **Negative predictive value**: 97.9%
 
 ## Run locally
 ```

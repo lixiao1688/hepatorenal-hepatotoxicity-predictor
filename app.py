@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Mortality risk prediction among patients with hepatotoxicity (weighted ensemble)
-Bilingual (EN/中文) Streamlit web app — 升级包 D
+"""Mortality risk prediction among patients with hepatotoxicity (random forest + Platt)
+Bilingual (EN/中文) Streamlit web app
 """
 import streamlit as st
 import joblib
@@ -11,24 +11,21 @@ import os
 st.set_page_config(page_title="Hepatorenal Co-Toxicity Mortality Risk Prediction", page_icon="🩺", layout="wide")
 
 @st.cache_resource
-def load_models():
+def load_model():
     DEP = os.path.dirname(os.path.abspath(__file__))
-    cat = joblib.load(os.path.join(DEP, "model_catboost.pkl"))
-    xgb = joblib.load(os.path.join(DEP, "model_xgboost.pkl"))
-    lgb = joblib.load(os.path.join(DEP, "model_lightgbm.pkl"))
-    hgb = joblib.load(os.path.join(DEP, "model_histgb.pkl"))
-    meta = joblib.load(os.path.join(DEP, "ensemble_meta.pkl"))
-    return cat, xgb, lgb, hgb, meta
+    rf = joblib.load(os.path.join(DEP, "model_rf.pkl"))
+    meta = joblib.load(os.path.join(DEP, "rf_meta.pkl"))
+    return rf, meta
 
-cat, xgb, lgb, hgb, meta = load_models()
+rf, meta = load_model()
 FEATURES = meta['features']
 MED = meta['median']
-W = meta['weights']
+A, B = meta['platt_a'], meta['platt_b']
 
 T = {
     'en': {
         'title': 'Mortality Risk Prediction in Patients With Hepatotoxicity and Kidney Disease',
-        'caption': 'Weighted ensemble (CatBoost + XGBoost + LightGBM + HistGradientBoosting), external validation AUC 0.82, negative predictive value 97.7%',
+        'caption': 'Random forest model, external validation AUC 0.860, negative predictive value 97.9%',
         'patient': 'Patient characteristics',
         'age': 'Age (years)', 'sex': 'Sex', 'sex_m': 'Male', 'sex_f': 'Female',
         'liver': 'Liver function',
@@ -50,7 +47,7 @@ T = {
     },
     'zh': {
         'title': '肝毒性合并肾脏疾病患者的死亡风险预测',
-        'caption': '加权集成模型（CatBoost + XGBoost + LightGBM + HistGradientBoosting），外部验证 AUC 0.82，阴性预测值 97.7%',
+        'caption': '随机森林模型，外部验证 AUC 0.860，阴性预测值 97.9%',
         'patient': '患者特征',
         'age': '年龄（岁）', 'sex': '性别', 'sex_m': '男', 'sex_f': '女',
         'liver': '肝功能',
@@ -117,9 +114,10 @@ x['K'] = int(K); x['aki_stage'] = aki_stage
 x['pre_icu'] = int(pre_icu); x['pre_sepsis'] = int(pre_sepsis)
 
 X = pd.DataFrame([[x[f] for f in FEATURES]], columns=FEATURES)
-p = (W['catboost']*cat.predict_proba(X)[0,1] + W['xgboost']*xgb.predict_proba(X)[0,1]
-     + W['lightgbm']*lgb.predict_proba(X)[0,1] + W['histgb']*hgb.predict_proba(X)[0,1])
-risk = float(p)
+p_raw = float(rf.predict_proba(X)[0, 1])
+eps = 1e-6
+logit = np.log(p_raw / (1 - p_raw))
+risk = 1.0 / (1.0 + np.exp(-(A + B * logit)))
 
 col1, col2 = st.columns(2)
 with col1:
