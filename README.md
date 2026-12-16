@@ -15,4 +15,4 @@ streamlit run app.py
 Age, sex, ALT, AST, total bilirubin, WBC, eGFR, comorbidities (diabetes, CAD, AF, heart failure, liver disease, COPD, anemia), concurrent AKI and stage, pre-event ICU admission and sepsis.
 
 ## Reference
-This tool accompanies the manuscript "Association of Concurrent Acute Kidney Injury With Mortality Among Patients With Kidney Disease and Hepatotoxicity" (target journal: JAMA Network Open).
+This tool accompanies the manuscript "Association of Concurrent Acute Kidney Injury With Mortality in Kidney Disease and Hepatotoxicity" (target journal: JAMA Network Open).
